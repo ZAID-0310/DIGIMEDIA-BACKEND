@@ -26,7 +26,7 @@ class ModalWatController extends Controller
     {
         try {
             $url = $this->modalWhatsAppService->generateWhatsAppUrl((int)$id);
-            return redirect()->away($url);
+            return response()->json(['url' => $url], 200);
         } catch (ModelNotFoundException $e) {
             return response()->json(['message' => 'Mensaje no encontrado'], 404);
         } catch (\Exception $e) {

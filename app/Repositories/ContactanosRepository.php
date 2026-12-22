@@ -9,9 +9,18 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ContactanosRepository
 {
-    public function getPaginated(int $perPage = 10): LengthAwarePaginator
+    public function getPaginated(int $perPage = 10, ?string $search = null): LengthAwarePaginator
     {
-        return Contactanos::paginate($perPage);
+        // La collation utf8mb4_unicode_ci ya ignora tildes y mayúsculas en LIKE
+        return Contactanos::query()
+            ->when($search !== null && $search !== '', function ($query) use ($search) {
+                // Que % y _ se busquen como texto y no como comodines
+                $like = '%' . addcslashes($search, '%_\\') . '%';
+                $query->where(fn ($q) => $q->where('nombre', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('id_contactanos', 'like', $like));
+            })
+            ->paginate($perPage);
     }
 
     public function findById(int $id): ?Contactanos

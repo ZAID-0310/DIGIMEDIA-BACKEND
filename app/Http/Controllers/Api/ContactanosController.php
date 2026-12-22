@@ -19,7 +19,7 @@ class ContactanosController extends Controller
     public function get(Request $request)
     {
         //llamaba a solo 4 contactos ahora se corrigio a 10
-        $contactos = $this->contactanosService->getContactos(10);
+        $contactos = $this->contactanosService->getContactos(10, $request->string('search')->trim()->toString());
         return response()->json($contactos, 200);
     }
 

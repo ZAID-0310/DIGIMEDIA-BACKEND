@@ -583,7 +583,8 @@
                     "nombre",
                     "telefono",
                     "correo",
-                    "id_servicio"
+                    "id_servicio",
+                    "captcha_token"
                 ],
                 "properties": {
                     "nombre": {
@@ -596,7 +597,7 @@
                         "type": "string",
                         "maxLength": 9,
                         "example": "987654321",
-                        "description": "N\u00famero de tel\u00e9fono (m\u00e1ximo 9 d\u00edgitos)"
+                        "description": "9 d\u00edgitos, empieza con 9"
                     },
                     "correo": {
                         "type": "string",
@@ -611,6 +612,10 @@
                         "maximum": 4,
                         "example": 1,
                         "description": "ID del servicio (1-4)"
+                    },
+                    "captcha_token": {
+                        "type": "string",
+                        "description": "Token de Cloudflare Turnstile"
                     }
                 }
             },
@@ -2974,6 +2979,243 @@
                         }
                     }
                 }
+            },
+            "ModalCreateRequest": {
+                "type": "object",
+                "title": "Modal Create Request",
+                "required": [
+                    "nombre",
+                    "telefono",
+                    "correo",
+                    "id_servicio"
+                ],
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "example": "Juan P\u00e9rez",
+                        "maxLength": 100
+                    },
+                    "telefono": {
+                        "type": "string",
+                        "example": "987654321",
+                        "maxLength": 9,
+                        "description": "Celular peruano de 9 d\u00edgitos, sin prefijo +51 (el backend agrega el 51)"
+                    },
+                    "correo": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "juan@example.com",
+                        "maxLength": 200
+                    },
+                    "id_servicio": {
+                        "type": "integer",
+                        "example": 1,
+                        "description": "Debe existir en servicios"
+                    },
+                    "id_subservicio": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": null,
+                        "description": "Opcional. Debe existir en subservicios"
+                    }
+                }
+            },
+            "ModalUpdateRequest": {
+                "type": "object",
+                "title": "Modal Update Request",
+                "required": [
+                    "estado"
+                ],
+                "properties": {
+                    "estado": {
+                        "type": "boolean",
+                        "example": true,
+                        "description": "true = Activo, false = Inactivo"
+                    }
+                }
+            },
+            "ModalReportErrorRequest": {
+                "type": "object",
+                "title": "Modal Report Error Request",
+                "required": [
+                    "error"
+                ],
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "example": "El correo rebot\u00f3"
+                    }
+                }
+            },
+            "ModalWatEstadoRequest": {
+                "type": "object",
+                "title": "Modal WhatsApp Estado Request",
+                "required": [
+                    "estado"
+                ],
+                "properties": {
+                    "estado": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1,
+                        "description": "1 = enviado, 0 = no enviado (guarda el motivo en error)"
+                    },
+                    "error": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 500,
+                        "example": "N\u00famero sin WhatsApp"
+                    }
+                }
+            },
+            "ModalResponse": {
+                "type": "object",
+                "title": "Modal Response",
+                "properties": {
+                    "id_modalservicio": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "example": "Juan P\u00e9rez"
+                    },
+                    "telefono": {
+                        "type": "string",
+                        "example": "987654321"
+                    },
+                    "correo": {
+                        "type": "string",
+                        "example": "juan@example.com"
+                    },
+                    "id_servicio": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "id_subservicio": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "estado": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "servicio": {
+                        "type": "object",
+                        "description": "Solo en listado y detalle",
+                        "properties": {
+                            "id_servicio": {
+                                "type": "integer"
+                            },
+                            "nombre": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "subservicio": {
+                        "type": "object",
+                        "description": "Solo en listado y detalle",
+                        "properties": {
+                            "id_subservicio": {
+                                "type": "integer"
+                            },
+                            "nombre": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "ModalListResponse": {
+                "type": "object",
+                "title": "Modal List Response",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ModalResponse"
+                        }
+                    },
+                    "current_page": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "per_page": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 70
+                    }
+                }
+            },
+            "ModalMensajeResponse": {
+                "type": "object",
+                "title": "Modal Mensaje Response (correo o WhatsApp)",
+                "properties": {
+                    "estado": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "error": {
+                        "type": "string",
+                        "example": ""
+                    },
+                    "id_modalservicio": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "number_message": {
+                        "type": "integer",
+                        "enum": [
+                            1,
+                            2,
+                            3
+                        ],
+                        "example": 1,
+                        "description": "Posici\u00f3n en la secuencia de seguimiento"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "ModalSendModalesResponse": {
+                "type": "object",
+                "title": "Modal Send Modales Response",
+                "properties": {
+                    "mails": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ModalMensajeResponse"
+                        }
+                    },
+                    "wats": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ModalMensajeResponse"
+                        }
+                    },
+                    "status": {
+                        "type": "integer",
+                        "example": 200
+                    }
+                }
             }
         }
     },
@@ -3447,7 +3689,7 @@
                 ],
                 "operationId": "createModales",
                 "summary": "Crear un modal de inter\u00e9s",
-                "description": "Registra un nuevo modal (formulario de inter\u00e9s) de un cliente. El sistema genera autom\u00e1ticamente 3 correos y 3 mensajes WhatsApp programados en horarios espec\u00edficos. NO requiere autenticaci\u00f3n.",
+                "description": "Registra un nuevo modal (formulario de inter\u00e9s) de un cliente. El sistema genera autom\u00e1ticamente 3 correos y 3 mensajes WhatsApp programados en horarios espec\u00edficos. NO requiere autenticaci\u00f3n. Protegido con Cloudflare Turnstile: requiere captcha_token v\u00e1lido (422 si falta o falla). L\u00edmite 5 peticiones por minuto.",
                 "requestBody": {
                     "required": true,
                     "description": "Datos del modal de inter\u00e9s",
@@ -3489,6 +3731,61 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Falta captcha_token o la verificaci\u00f3n de Turnstile fall\u00f3"
+                    }
+                }
+            },
+            "get": {
+                "operationId": "listModales",
+                "tags": [
+                    "Modales"
+                ],
+                "summary": "Listar leads de modales",
+                "description": "Lista paginada (15 por p\u00e1gina). Requiere permiso ver-modales.",
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Texto a buscar"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de modales",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModalListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
+                    },
+                    "500": {
+                        "description": "Error del servidor"
                     }
                 }
             }
@@ -4361,8 +4658,8 @@
                     "Modales"
                 ],
                 "operationId": "sendWatModal",
-                "summary": "Enviar mensaje WhatsApp de modal",
-                "description": "Genera un mensaje WhatsApp personalizado basado en un registro de modal y lo env\u00eda. El endpoint redirige al usuario a WhatsApp Web con el mensaje preformateado listo para enviar. El mensaje var\u00eda seg\u00fan el servicio solicitado (Dise\u00f1o Web, Redes Sociales, Marketing, Branding). NO requiere autenticaci\u00f3n.",
+                "summary": "Obtener URL de WhatsApp Web de un mensaje de modal",
+                "description": "Devuelve {url} con https://wa.me/51{telefono}?text=... seg\u00fan servicio y number_message; el dashboard la abre en otra pesta\u00f1a. Requiere autenticaci\u00f3n y permiso enviar-mensajes.",
                 "parameters": [
                     {
                         "name": "id",
@@ -4376,18 +4673,27 @@
                     }
                 ],
                 "responses": {
-                    "302": {
-                        "description": "Redirecci\u00f3n exitosa a WhatsApp Web. El navegador abre autom\u00e1ticamente la URL de WhatsApp con el mensaje personalizado listo para enviarse.",
-                        "headers": {
-                            "Location": {
-                                "description": "URL de redirecci\u00f3n a WhatsApp Web con mensaje codificado",
+                    "200": {
+                        "description": "URL de WhatsApp",
+                        "content": {
+                            "application/json": {
                                 "schema": {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "example": "https://wa.me/51987654321?text=%F0%9F%91%8B%20%C2%A1Hola%21%20Hemos%20recibido%20tu%20solicitud%20para%20Dise%C3%B1o%20Web..."
+                                    "type": "object",
+                                    "properties": {
+                                        "url": {
+                                            "type": "string",
+                                            "format": "uri"
+                                        }
+                                    }
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
                     },
                     "404": {
                         "description": "Registro no encontrado en modal_wats",
@@ -4415,7 +4721,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
             }
         },
         "/logout": {
@@ -7900,6 +8211,352 @@
                     },
                     "500": {
                         "description": "Error del servidor"
+                    }
+                }
+            }
+        },
+        "/modales/{id}": {
+            "get": {
+                "operationId": "getModal",
+                "tags": [
+                    "Modales"
+                ],
+                "summary": "Obtener un lead",
+                "description": "Devuelve el lead con su servicio y subservicio. Requiere permiso ver-modales.",
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID del modal (id_modalservicio)"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detalle del modal",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModalResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
+                    },
+                    "404": {
+                        "description": "Modal no encontrado"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "updateModal",
+                "tags": [
+                    "Modales"
+                ],
+                "summary": "Cambiar estado del lead",
+                "description": "Solo permite cambiar estado (Activo/Inactivo). Requiere permiso editar-modales.",
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID del modal"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModalUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Estado actualizado"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
+                    },
+                    "404": {
+                        "description": "Modal no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validaci\u00f3n"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "deleteModal",
+                "tags": [
+                    "Modales"
+                ],
+                "summary": "Eliminar lead",
+                "description": "Elimina el lead junto con sus 3 correos y 3 WhatsApp, en una transacci\u00f3n. Requiere permiso eliminar-modales.",
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID del modal"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Modal eliminado exitosamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
+                    },
+                    "404": {
+                        "description": "Modal no encontrado"
+                    }
+                }
+            }
+        },
+        "/modales/modals_emails_wats/{id}": {
+            "get": {
+                "operationId": "getModalMensajes",
+                "tags": [
+                    "Modales"
+                ],
+                "summary": "Ver el seguimiento (correos y WhatsApp) de un lead",
+                "description": "Devuelve los 3 correos y 3 WhatsApp del lead con su estado. Requiere permiso ver-modales.",
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID del modal"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mensajes del lead",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModalSendModalesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
+                    },
+                    "404": {
+                        "description": "Modal no encontrado"
+                    }
+                }
+            }
+        },
+        "/modales/send_mail/{id}": {
+            "get": {
+                "operationId": "sendModalMail",
+                "tags": [
+                    "Modales"
+                ],
+                "summary": "Reenviar manualmente un correo del seguimiento",
+                "description": "El {id} es el id del registro de correo (modal_emails), no del lead. Requiere permiso enviar-mensajes. L\u00edmite: 10 por minuto.",
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID del correo (id_modal_email)"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Correo enviado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModalMensajeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
+                    },
+                    "404": {
+                        "description": "Mensaje no encontrado"
+                    },
+                    "500": {
+                        "description": "Error al enviar el correo"
+                    }
+                }
+            }
+        },
+        "/modales/reportar_error/{id}": {
+            "put": {
+                "operationId": "reportModalMailError",
+                "tags": [
+                    "Modales"
+                ],
+                "summary": "Marcar un correo con error",
+                "description": "El {id} es el id del registro de correo. Deja estado 1 y guarda el texto del error. Requiere permiso enviar-mensajes.",
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID del correo (id_modal_email)"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModalReportErrorRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Error reportado exitosamente"
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
+                    },
+                    "404": {
+                        "description": "Mensaje no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validaci\u00f3n"
+                    }
+                }
+            }
+        },
+        "/modales/estado_wat/{id}": {
+            "put": {
+                "operationId": "changeModalWatEstado",
+                "tags": [
+                    "Modales"
+                ],
+                "summary": "Cambiar estado de un WhatsApp del seguimiento",
+                "description": "El {id} es el id del registro de WhatsApp (modal_wats). estado 1 = enviado; estado 0 = no enviado, con el motivo en error. Requiere permiso enviar-mensajes.",
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "ID del WhatsApp (id_modal_wat)"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ModalWatEstadoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Estado actualizado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModalMensajeResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "403": {
+                        "description": "Sin permiso"
+                    },
+                    "404": {
+                        "description": "Mensaje no encontrado"
+                    },
+                    "422": {
+                        "description": "Error de validaci\u00f3n"
                     }
                 }
             }

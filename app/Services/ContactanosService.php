@@ -15,9 +15,9 @@ class ContactanosService
         private ContactanosRepository $repository
     ) {}
 
-    public function getContactos(int $perPage = 10): LengthAwarePaginator
+    public function getContactos(int $perPage = 10, ?string $search = null): LengthAwarePaginator
     {
-        return $this->repository->getPaginated($perPage);
+        return $this->repository->getPaginated($perPage, $search);
     }
 
     public function getContactoById(int $id): Contactanos

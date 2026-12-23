@@ -23,7 +23,8 @@ class CreateModalServicioRequest extends FormRequest
     {
         return [
             'nombre'         => 'required|string|max:100',
-            'telefono'       => 'required|string|max:9',
+            'telefono'       => ['required', 'regex:/^9\d{8}$/'],
+            'captcha_token'  => 'required|string',
             'correo'         => 'required|email|max:200',
             'id_servicio'    => 'required|integer|exists:servicios,id_servicio',
             'id_subservicio' => 'nullable|integer|exists:subservicios,id_subservicio',

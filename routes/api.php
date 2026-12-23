@@ -41,7 +41,7 @@ Route::middleware('throttle:5,1')->post('/update_password', [AuthController::cla
 
 Route::middleware('throttle:10,1')->post('/contactanos', [ContactanosController::class, "create"]);
 Route::middleware('throttle:10,1')->post('/reclamaciones', [ReclamacionesController::class, "create"]);
-Route::middleware('throttle:10,1')->post('/modales', [ModalesController::class, "create"]);
+Route::middleware('throttle:5,1')->post('/modales', [ModalesController::class, "create"]);
 
 // Blogs públicos
 Route::get('/cards_public', [CardController::class, "index_public"]);
@@ -60,8 +60,6 @@ Route::middleware('throttle:60,1')->get('/testimonios', [TestimonioController::c
 Route::get('/public/popup-configs/subservicio/slug/{slug}', [PopupConfigController::class, 'showBySubservicioSlugPublic']);
 Route::get('/public/popup-configs/subservicio/{id_subservicio}', [PopupConfigController::class, 'showBySubservicioPublic']);
 Route::get('/public/popup-configs/servicio/{id_servicio}', [PopupConfigController::class, 'showByServicioPublic']);
-
-Route::get('/modales/send_wat/{id}', [ModalWatController::class, "sendWat"]);
 
 // Plantillas - ACCESO CON API KEY (para whatsapp-service)
 Route::middleware('api.key')->group(function () {
@@ -105,6 +103,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Emails y mensajes
     Route::middleware('permission:ver-modales')->get('/modales/modals_emails_wats/{id}', [ModalesController::class, "getSendModales"]);
+    Route::middleware('permission:enviar-mensajes')->get('/modales/send_wat/{id}', [ModalWatController::class, "sendWat"]);
     Route::middleware('permission:enviar-mensajes', 'throttle:10,1')->get('/modales/send_mail/{id}', [ModalMailController::class, "sendMail"]);
     Route::middleware('permission:enviar-mensajes', 'throttle:10,1')->put('/modales/reportar_error/{id}', [ModalMailController::class, "reportarError"]);
     Route::middleware('permission:enviar-mensajes', 'throttle:10,1')->put('/modales/estado_wat/{id}', [ModalWatController::class, "cambiarEstado"]);

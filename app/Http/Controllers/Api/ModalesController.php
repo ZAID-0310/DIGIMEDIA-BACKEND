@@ -11,6 +11,7 @@ use App\Http\Resources\EmailModalResource;
 use App\Http\Resources\WatModalResource;
 use App\DTOs\ModalServicio\CreateModalServicioDTO;
 use App\DTOs\ModalServicio\UpdateModalServicioDTO;
+use App\Services\Auth\TurnstileService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -18,7 +19,8 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 class ModalesController extends Controller
 {
     public function __construct(
-        private ModalServicioService $modalServicioService
+        private ModalServicioService $modalServicioService,
+        private TurnstileService $turnstileService
     ) {}
 
     public function get(Request $request): JsonResponse
@@ -62,6 +64,10 @@ class ModalesController extends Controller
 
     public function create(CreateModalServicioRequest $request): JsonResponse
     {
+        if (! $this->turnstileService->verify($request->input('captcha_token'), $request->ip())) {
+            return response()->json(['error' => 'Verificación de seguridad fallida'], 422);
+        }
+
         try {
             $dto = CreateModalServicioDTO::fromRequest($request);
             $this->modalServicioService->createModal($dto);

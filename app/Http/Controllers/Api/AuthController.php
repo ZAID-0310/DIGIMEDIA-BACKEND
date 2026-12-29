@@ -96,7 +96,13 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => $user,
-            'empleado' => $empleado ? new EmpleadoResource($empleado) : null,
+            // El propio usuario puede ver su dni y telefono (EmpleadoResource los oculta)
+            'empleado' => $empleado
+                ? array_merge(
+                    (new EmpleadoResource($empleado))->resolve($request),
+                    ['dni' => $empleado->dni, 'telefono' => $empleado->telefono]
+                )
+                : null,
             'rol' => $rol ? $rol->nombre : null,
             'abilities' => $user->currentAccessToken()->abilities,
             'permisos' => $permisos

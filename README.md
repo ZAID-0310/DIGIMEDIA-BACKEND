@@ -64,3 +64,23 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+
+
+## INICIALIZAR
+Ver más a detalle la instalación de composer y XAMPP en la documentación de techno 2, sección "Instalar xampp y composer"
+
+1. Instalar composer desde: https://getcomposer.org/Composer-Setup.exe y seguir guia https://www.youtube.com/watch?v=rZ-IdEANExE. 
+
+2. Para MySQL, descargar XAMPP 8.2.12 de https://sourceforge.net/projects/xampp/files/XAMPP%20Windows/8.2.12/xampp-windows-x64-8.2.12-0-VS16-installer.exe/download y usarlo para encender MySQL y apache. Si decides crearlo con docker debes crear la base de datos 'laravel_digimedia' y no usar contraseña
+
+3. Crear archivo .env y rellenarlo con la plantilla. Sacarlo de la documentación de techno 2 en 'Variables de entorno', en 5. Digimedia backend, copiar la versión local. Los de staging y producción están ya puestos en sus respectivas ramas
+
+4. Ejecutar 'composer install --no-dev --optimize-autoloader' en consola para crear la carpeta vendor (la protección de tu computadora probablemente no te deje, por lo que es necesario desactivar el firewall y reactivarlo en cuanto se acabe de ejecutar el comando)
+
+5. Ejecutar 'php artisan storage:link'
+
+6. Ejecutar 'php artisan migrate' y 'php artisan db:seed'
+
+7. Correr con 'php artisan serve'
